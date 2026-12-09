@@ -51,9 +51,20 @@ test("scaffolding copies a clean project and refuses existing or recursive desti
     assert.equal(pkg.scripts.deploy, "npm run build && wrangler deploy");
     assert.ok(pkg.devDependencies.wrangler);
     await access(path.join(target, "docs/cloudflare.md"));
+    for (const file of [
+      ".stylelintrc.json",
+      "eslint.config.mjs",
+      "eslint.lumos.mjs",
+      "eslint.stacki.json",
+      "eslint.stacki.mjs",
+      "lighthouserc.cjs",
+      "lighthouserc.stacki.json",
+      "stylelint.lumos.mjs",
+      "stylelint.stacki.json",
+    ])
+      await access(path.join(target, file));
     const editorFiles = await readdir(path.join(target, ".stacki"));
     assert.deepEqual(editorFiles.sort(), [
-      "audits.json",
       "component-canvas.json",
       "components.json",
       "styles.json",

@@ -46,4 +46,8 @@ Live Cloudflare publishing, Turnstile verification, email delivery and physical 
 
 ## Lumos 1.0.5 — 30 November 2026
 
-See the [integration and visual review](maintenance/1.0.5-review.md) for the current framework baseline, browser coverage and Stacki verification.
+See the [integration and visual review](maintenance/1.0.5-review.md) for the 1.0.5 framework baseline, browser coverage and Stacki verification.
+
+## Lumos 1.0.6 — 9 December 2026
+
+See the [integration and visual review](maintenance/1.0.6-review.md).

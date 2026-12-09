@@ -43,4 +43,6 @@ For continuous custom effects, `onMotionFrame(scope, callback)` in `src/lib/moti
 
 Development-only diagnostics are dynamically imported behind `import.meta.env.DEV`. Shift+F opens/closes a panel without collecting or sending telemetry. Closing it disposes its frame and viewport subscriptions. Production builds exclude this module.
 
+The marquee stays still when reduced motion is requested. Its Play button allows motion for that instance. Hiding the tab, switching to editor design mode or explicitly disabling site motion still pauses it.
+
 The HLS media components own playback through instance scopes. Autoplay follows `observeMotion` and viewport visibility; explicit foreground playback remains usable with reduced motion and pauses on hidden tabs/editor design mode. See [HLS video](hls-video.md) for loading and resume behaviour.

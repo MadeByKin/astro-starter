@@ -469,6 +469,44 @@ try {
     false,
     "Shared outside-click dismissal survives reconnection",
   );
+  // Reduced motion prevents autoplay. A visitor can play an individual strip.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const marqueeToggle = page.locator("[data-marquee-toggle]").first();
+  const marqueeTrack = page.locator(".marquee_track").first();
+  await page.waitForFunction(
+    () =>
+      document
+        .querySelector("[data-marquee-toggle]")
+        ?.getAttribute("aria-pressed") === "false",
+  );
+  await marqueeToggle.press("Enter");
+  assert.equal(await marqueeToggle.getAttribute("aria-pressed"), "true");
+  assert.ok(
+    await marqueeTrack.evaluate((el) => {
+      const css = getComputedStyle(el);
+      return (
+        css.animationPlayState === "running" &&
+        parseFloat(css.animationDuration) > 1 &&
+        css.animationIterationCount === "infinite"
+      );
+    }),
+  );
+  await page.evaluate(() => {
+    document.documentElement.dataset.motion = "off";
+  });
+  await page.waitForFunction(
+    () =>
+      document
+        .querySelector("[data-marquee-toggle]")
+        .getAttribute("aria-pressed") === "false",
+  );
+  await marqueeToggle.press("Enter");
+  assert.equal(await marqueeToggle.getAttribute("aria-pressed"), "false");
+  await page.evaluate(() => {
+    delete document.documentElement.dataset.motion;
+  });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+
   const tabs = page.locator("lumos-tabs").first();
   assert.equal(await tabs.count(), 1);
   await page.evaluate(() => {

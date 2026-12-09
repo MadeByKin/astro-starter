@@ -85,7 +85,7 @@ const locals = `--_count: ${count}`;
         {...rest}
       >
         <div class="marquee_viewport">
-          <div class="marquee_track">
+          <div class="marquee_track" data-allow-motion>
             <div class="marquee_panel">
               <Fragment set:html={items} />
             </div>
@@ -102,7 +102,7 @@ const locals = `--_count: ${count}`;
           element="button"
           variant="play"
           emphasis="secondary"
-          pressed={true}
+          pressed={false}
           class="marquee_toggle"
           data-marquee-toggle
         />
@@ -111,7 +111,7 @@ const locals = `--_count: ${count}`;
   </lumos-marquee>
 )}
 <script>
-  import { observeMotion, motionAllowed } from "@/lib/motion/policy";
+  import { observeMotion } from "@/lib/motion/policy";
   import { defineBehaviour } from "@/lib/motion/scope";
 
   defineBehaviour("lumos-marquee", (host, scope) => {
@@ -124,7 +124,8 @@ const locals = `--_count: ${count}`;
     if (!toggle) return;
 
     const setPlaying = (playing: boolean) => {
-      marquee.dataset.state = playing ? "playing" : "paused";
+      if (playing || marquee.dataset.state)
+        marquee.dataset.state = playing ? "playing" : "paused";
       toggle.setAttribute("aria-pressed", String(playing));
       toggle.setAttribute("aria-label", playing ? "Pause" : "Play");
     };
@@ -136,7 +137,12 @@ const locals = `--_count: ${count}`;
     toggle.addEventListener(
       "click",
       () => {
-        setPlaying(motionAllowed() && marquee.dataset.state !== "playing");
+        const root = document.documentElement;
+        const canPlay =
+          !document.hidden &&
+          root.dataset.motion !== "off" &&
+          root.dataset.studioEditing !== "true";
+        setPlaying(canPlay && marquee.dataset.state !== "playing");
       },
       { signal: scope.signal },
     );
@@ -195,7 +201,7 @@ const locals = `--_count: ${count}`;
       /* Held while something inside has focus, so a link can't travel out from
          under the person reading it. The toggle sits outside the track. */
       &:focus-within,
-      .marquee_wrap[data-state="paused"] & {
+      .marquee_wrap:not([data-state="playing"]) & {
         animation-play-state: paused;
       }
     }
@@ -239,17 +245,9 @@ const locals = `--_count: ${count}`;
       }
     }
 
-    /* The reset collapses every animation to a moment, which would snap the
-       track to its end. It holds still instead, and runs its full length only
-       for someone who starts it themselves. */
     @media (prefers-reduced-motion: reduce) {
-      .marquee_track {
+      .marquee_wrap:not([data-state]) .marquee_track {
         animation-name: none;
-      }
-
-      .marquee_wrap[data-state="playing"] .marquee_track {
-        animation-name: marquee;
-        animation-duration: var(--_duration) !important;
       }
     }
   }

@@ -10,6 +10,8 @@ type Head = Omit<HTMLAttributes<"div">, "src"> & {
   src?: string;
   /** Poster image URL. */
   poster?: string;
+  /** Same-origin WebVTT captions file. Use the tracks slot for multiple languages. */
+  captions?: string;
   /** Accessible label. */
   label?: string;
 };
@@ -26,6 +28,7 @@ const {
   render = true,
   src,
   poster,
+  captions,
   label = "Video player",
   variant = "16-9",
   ratio,
@@ -74,6 +77,9 @@ const aspect =
         playsinline
         aria-label={label}
       >
+        {captions && (
+          <track kind="captions" src={captions} label="Captions" default />
+        )}
         <slot name="tracks" />
       </video>
       <button

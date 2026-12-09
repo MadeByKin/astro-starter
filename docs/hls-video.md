@@ -28,7 +28,7 @@ import HlsPlayer from "@/components/media/HlsPlayer.astro";
 />
 ```
 
-Playback starts on interaction, with audio enabled. Controls include play/pause, current time and duration, buffered progress, seeking, mute and fullscreen. Controls remain visible while focused or paused. Seeking supports pointer/touch and the native range keyboard controls (arrows, Home, End). Fullscreen uses the container when supported and native video fullscreen on iOS when available. Captions can be supplied as standard `<track slot="tracks" ... />` elements; this version has no custom caption selection menu.
+Playback starts on interaction, with audio enabled. Controls include play/pause, current time and duration, buffered progress, seeking, mute and fullscreen. Controls remain visible while focused or paused. Seeking supports pointer/touch and the native range keyboard controls (arrows, Home, End). Fullscreen uses the container when supported and native video fullscreen on iOS when available. Set `captions="/captions/film.vtt"` to load a default WebVTT track from your site. For language-specific tracks, use standard `<track slot="tracks" ... />` elements; this version has no custom caption selection menu.
 
 `variant` accepts these ratio presets: `2-1`, `16-9` (default), `3-2`, `5-4`, `1-1`, `4-5`, `2-3`. Use `variant="custom" ratio="21 / 9"`, `variant="auto"` to adopt the source ratio after metadata loads (initially 16:9), or `variant="cover"` inside a positioned parent with an explicit size. Ratio changes with `auto` can shift layout; use a known ratio where possible. The poster and foreground video fill the selected ratio using `object-fit: cover`, cropping when their proportions differ. Fullscreen uses contain fitting to show the whole video.
 

@@ -12,6 +12,10 @@ The generator includes the Lumos audit rules, component insertion presets, compo
 
 Keep these locks during upstream refreshes. Existing generated projects need the same settings file to gain the explicit locks; updating the starter does not change existing client projects.
 
+## Running the Lumos audits
+
+Run `npm run audit:astro` for markup and accessibility warnings and `npm run audit:css` for token and stylesheet warnings. For local Lighthouse reports, run `npm run build` followed by `npm run audit:lighthouse` with Chrome installed. Reports stay in `.lighthouseci/reports/`. All three audits are optional and run separately from build and publish. Stacki settings for these tools are stored in the root ESLint, Stylelint and Lighthouse configuration files.
+
 ## Publish to Cloudflare
 
 Publishing through Stacki is the main deployment workflow. In Publish settings, select your Cloudflare account, choose **Add Worker**, enter the generated project name and save the selected hosting destination. With **Hosting** enabled, the next publish creates the Worker using the project's Cloudflare configuration.

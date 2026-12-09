@@ -1,5 +1,6 @@
 # build output
 dist/
+.lighthouseci/
 
 # generated types
 .astro/
@@ -31,7 +32,6 @@ pnpm-debug.log*
 
 # editor state and verification output
 .stacki/*
-!.stacki/audits.json
 !.stacki/component-canvas.json
 !.stacki/components.json
 !.stacki/styles.json

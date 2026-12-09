@@ -1,6 +1,6 @@
 # Sources and licensing
 
-Based on [Lumos for Astro](https://github.com/lumosframework/lumos-for-astro). The integrated baseline is Lumos 1.0.5, commit `bbe33fd0a364801a551d69897b8c737d964ee036`, with Astro 7.4.13. The current baseline is recorded in `package.json`; see [maintenance](maintenance.md) for upgrades.
+Based on [Lumos for Astro](https://github.com/lumosframework/lumos-for-astro). The integrated baseline is Lumos 1.0.6, commit `3cc8bef34b4e9ec34ffa71b9b77b2782436eaafc`, with Astro 7.4.14. The current baseline is recorded in `package.json`; see [maintenance](maintenance.md) for upgrades.
 
 The Lumos MIT license is retained in `LICENSE`. Starter additions include the shared motion runtime, scoped cleanup, demo pages, diagnostics, scaffolding, skills and checks. Alpacka and GSAP are pinned dependencies with their own licenses; GSAP uses its standard license.
 
