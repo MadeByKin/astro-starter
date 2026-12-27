@@ -17,7 +17,9 @@ Open the checkout in Codex or Claude Code. In the prompts below, use `Use $skill
 
 ### Optional Sanity CMS
 
-Run `npm run new -- ../client-site` for local Astro content. You can omit the CMS option. Choose Sanity when creating the project if clients need Studio, draft previews and automatic publishing.
+The `astro-starter` skill asks whether to use Sanity or local Astro Collections unless you already specified a choice for the project.
+
+When running the generator directly, `npm run new -- ../client-site` defaults to local Astro Collections. Choose Sanity when creating the project if clients need Studio, draft previews and automatic publishing.
 
 ```sh
 npm run new -- ../client-site --cms=sanity --sanity-project=yourprojectid --sanity-dataset=production
