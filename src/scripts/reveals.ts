@@ -1,4 +1,5 @@
-import { gsap } from "@/lib/motion/gsap";
+import { loadText, reveal } from "@/lib/motion/engine";
+import { onEntry, reveal as nativeReveal } from "@/lib/motion/native";
 import { observeMotion } from "@/lib/motion/policy";
 import { Scope } from "@/lib/motion/scope";
 
@@ -47,25 +48,51 @@ export function installReveals(lifetime: Scope) {
       instances.get(element)?.scope.dispose();
       const scope = new Scope();
       instances.set(element, { scope, signature });
-      let context: gsap.Context | undefined;
-      const reset = () => {
-        context?.revert();
-        context = undefined;
-      };
-      scope.defer(reset);
+      let effect: Scope | undefined;
+      scope.defer(() => effect?.dispose());
       try {
         observeMotion(scope, (allowed) => {
-          reset();
-          if (!allowed || element.dataset.reveal === "off") return;
-          context = gsap.context(() => {
-            // Visible HTML is the baseline. Move only explicitly marked elements.
-            gsap.from(element, {
-              y: `${number(element.dataset.revealDistance, 1.5, 0, 4)}rem`,
-              duration: number(element.dataset.revealDuration, 0.7, 0.1, 2),
-              ease: "power2.out",
-              scrollTrigger: { trigger: element, start: "top 92%", once: true },
-            });
-          }, element);
+          if (!allowed) {
+            effect?.dispose();
+            effect = undefined;
+            return;
+          }
+          const mode = element.dataset.reveal;
+          if (effect || mode === "off") return;
+          const active = new Scope();
+          effect = active;
+          const distance = number(element.dataset.revealDistance, 1.5, 0, 4);
+          const duration = number(element.dataset.revealDuration, 0.7, 0.1, 2);
+          if (mode === "words" || mode === "lines") {
+            active.defer(
+              onEntry(element, async () => {
+                try {
+                  const [module] = await Promise.all([
+                    loadText(),
+                    document.fonts.ready,
+                  ]);
+                  if (!module || active.signal.aborted || !element.isConnected)
+                    return;
+                  const cleanup = module.revealText(
+                    element,
+                    distance,
+                    duration,
+                  );
+                  if (cleanup) active.defer(cleanup);
+                } catch (error) {
+                  console.error("Text reveal failed", error);
+                }
+              }),
+            );
+          } else {
+            active.defer(
+              (mode === "native" ? nativeReveal : reveal)(
+                element,
+                distance,
+                duration,
+              ),
+            );
+          }
         });
       } catch (error) {
         scope.dispose();

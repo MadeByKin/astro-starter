@@ -87,8 +87,9 @@ try {
       document.querySelector("[data-reveal]"),
     ).transform;
     return (
-      transform === "none" ||
-      Math.abs(new DOMMatrixReadOnly(transform).m42) < 0.1
+      !document.querySelector("[data-reveal]").getAnimations().length &&
+      (transform === "none" ||
+        Math.abs(new DOMMatrixReadOnly(transform).m42) < 0.1)
     );
   });
   await page.screenshot({
@@ -126,20 +127,53 @@ try {
   await page.evaluate(() => {
     const target = document.createElement("div");
     target.id = "attribute-test";
+    target.style.cssText = "position:fixed;top:10vh";
     target.textContent = "Explicit effect";
     target.dataset.reveal = "up";
     document.querySelector("main").append(target);
   });
-  await page.waitForFunction(
-    () => document.querySelector("#attribute-test").style.transform !== "",
-  );
+  await page.waitForFunction(() => {
+    const el = document.querySelector("#attribute-test");
+    return el.style.transform !== "" || el.getAnimations().length > 0;
+  });
   await page
     .locator("#attribute-test")
     .evaluate((el) => el.removeAttribute("data-reveal"));
+  await page.waitForFunction(() => {
+    const el = document.querySelector("#attribute-test");
+    return el.style.transform === "" && el.getAnimations().length === 0;
+  });
+  const target = page.locator("#attribute-test");
+  await target.evaluate((el) => {
+    el.dataset.reveal = "native";
+    el.dataset.revealDuration = "2";
+  });
   await page.waitForFunction(
-    () => document.querySelector("#attribute-test").style.transform === "",
+    () => document.querySelector("#attribute-test").getAnimations().length > 0,
   );
-  await page.locator("#attribute-test").evaluate((el) => el.remove());
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.waitForFunction(
+    () => !document.querySelector("#attribute-test").getAnimations().length,
+  );
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await smooth();
+  if (process.env.TEST_KUGIRI === "1") {
+    for (const mode of ["lines", "words"]) {
+      await target.evaluate((el, mode) => {
+        el.dataset.reveal = mode;
+      }, mode);
+      await target
+        .locator(mode === "lines" ? "[data-line]" : "[data-word]")
+        .first()
+        .waitFor();
+      await target.evaluate((el) => el.removeAttribute("data-reveal"));
+      await page.waitForFunction(
+        () => !document.querySelector("#attribute-test").children.length,
+      );
+      assert.equal(await target.textContent(), "Explicit effect");
+    }
+  }
+  await target.evaluate((el) => el.remove());
   await page.evaluate(
     () =>
       new Promise((resolve) =>
@@ -157,6 +191,11 @@ try {
     });
   }
   await smooth();
+  // Native one-shot observers disconnect on the next intersection delivery.
+  await page.waitForFunction(
+    (count) => window.__observers.size === count,
+    observerBaseline,
+  );
   assert.equal(
     await page.evaluate(() => window.__observers.size),
     observerBaseline,
@@ -244,6 +283,13 @@ try {
   await smooth();
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await page.waitForFunction(() => scrollY === 0);
+  // The only entry observer on the homepage disconnects when the hero enters.
+  const settleHero = () =>
+    page.waitForFunction(
+      () =>
+        ![...window.__observers].some((o) => o instanceof IntersectionObserver),
+    );
+  await settleHero();
   const navigationBaseline = await page.evaluate(() => window.__observers.size);
   for (let visit = 0; visit < 4; visit++) {
     await examplesLink.click();
@@ -258,6 +304,7 @@ try {
           requestAnimationFrame(() => requestAnimationFrame(resolve)),
         ),
     );
+    await settleHero();
     assert.equal(
       await page.evaluate(() => window.__observers.size),
       navigationBaseline,
@@ -318,6 +365,11 @@ try {
     ),
   );
   await smooth();
+  // Native one-shot observers disconnect on the next intersection delivery.
+  await page.waitForFunction(
+    (count) => window.__observers.size === count,
+    observerBaseline,
+  );
   assert.equal(
     await page.evaluate(() => window.__observers.size),
     observerBaseline,

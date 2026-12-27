@@ -1,0 +1,49 @@
+---
+import Layout from "@/layouts/BaseLayout.astro";
+import Section from "@/components/wrapper/Section.astro";
+import ContentWrapper from "@/components/wrapper/ContentWrapper.astro";
+import Heading from "@/components/typography/Heading.astro";
+import Paragraph from "@/components/typography/Paragraph.astro";
+import ButtonWrapper from "@/components/wrapper/ButtonWrapper.astro";
+import Button from "@/components/Button.astro";
+import { stories } from "./motion.stories";
+const fixtures = import.meta.glob<{ default: typeof ContentWrapper }>("./*.story.astro", { eager: true });
+---
+<Layout title="Design system" theme="dark">
+  <Section paddingTop="small" paddingBottom="small">
+    <ContentWrapper>
+      <Paragraph variant="small">LUMOS / DEVELOPMENT</Paragraph>
+      <Heading tag="h1" variant="display">Design system</Heading>
+      <ButtonWrapper>
+        <Button href="#motion">Motion</Button>
+        <Button href="#controls" emphasis="secondary">Controls</Button>
+        <Button href="/example-components" variant="link">All examples</Button>
+      </ButtonWrapper>
+    </ContentWrapper>
+  </Section>
+  <Section theme="brand" id="motion" paddingTop="small" paddingBottom="small">
+    <Heading tag="h2" variant="h4">Motion</Heading>
+    {stories.map(story => (
+      <ContentWrapper>
+        <Paragraph variant="small">{story.label}</Paragraph>
+        <Heading tag="h3" variant="h2" maxWidth={18} data-reveal={story.mode} data-reveal-distance="0.75">{story.copy}</Heading>
+      </ContentWrapper>
+    ))}
+  </Section>
+  <Section id="controls" theme="light" paddingTop="small" paddingBottom="small">
+    <ContentWrapper>
+      <Heading tag="h2" variant="h4">Controls</Heading>
+      <ButtonWrapper>
+        <Button href="/">Home</Button>
+        <Button href="#motion" emphasis="secondary">Back to motion</Button>
+        <Button element="button" disabled>Disabled</Button>
+      </ButtonWrapper>
+    </ContentWrapper>
+  </Section>
+  {Object.entries(fixtures).map(([path, {default: Story}]) => (
+    <Section paddingTop="small" paddingBottom="small">
+      <Heading tag="h2" variant="h4">{path.slice(2, -".story.astro".length)}</Heading>
+      <Story />
+    </Section>
+  ))}
+</Layout>

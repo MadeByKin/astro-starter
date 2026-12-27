@@ -1,3 +1,4 @@
+import { scaffoldSanity } from "./scaffold-sanity.mjs";
 import {
   cp,
   mkdir,
@@ -15,14 +16,49 @@ import { randomInt } from "node:crypto";
 
 const source = path.resolve(fileURLToPath(new URL("..", import.meta.url)));
 const [destination, ...options] = process.argv.slice(2);
+function option(name) {
+  const matches = options.filter((arg) => arg.startsWith("--" + name + "="));
+  if (matches.length > 1) throw new Error("Duplicate option: " + name);
+  return matches[0]?.slice(name.length + 3);
+}
+const cms = option("cms") ?? "local";
+const project = option("sanity-project");
+const dataset = option("sanity-dataset");
+if (cms === "sanity") {
+  if (
+    !project ||
+    !/^[a-z0-9]{1,64}$/.test(project) ||
+    !dataset ||
+    !/^[a-z0-9][a-z0-9_-]{0,63}$/.test(dataset)
+  )
+    throw new Error(
+      "Specify --sanity-project=<id> and --sanity-dataset=<name> explicitly.",
+    );
+} else if (cms !== "local" || project !== undefined || dataset !== undefined) {
+  throw new Error(
+    "Choose --cms=local or --cms=sanity with an explicit project and dataset.",
+  );
+}
+const installed = JSON.parse(
+  await readFile(path.join(source, "package.json"), "utf8"),
+).dependencies;
+const native =
+  options.includes("--motion=native") ||
+  (!installed.gsap && !options.includes("--motion=gsap"));
+const kugiri = options.includes("--kugiri");
 if (
+  options.filter((arg) => arg.startsWith("--motion=")).length > 1 ||
   !destination ||
   options.some(
-    (arg) => !arg.startsWith("--name=") && !arg.startsWith("--site="),
+    (arg) =>
+      !/^--(cms|sanity-project|sanity-dataset)=/.test(arg) &&
+      !arg.startsWith("--name=") &&
+      !arg.startsWith("--site=") &&
+      !["--motion=gsap", "--motion=native", "--kugiri"].includes(arg),
   )
 ) {
   console.error(
-    "Usage: npm run new -- /path/to/client-site --name=client-site --site=https://client.example",
+    "Usage: npm run new -- /path/to/client-site --name=client-site --site=https://client.example [--motion=gsap|native] [--kugiri] [--cms=sanity --sanity-project=id --sanity-dataset=name]",
   );
   process.exit(1);
 }
@@ -92,6 +128,7 @@ const entries = [
   "LICENSE",
   "README.md",
   "astro.config.mjs",
+  "redirects.json",
   "package.json",
   "package-lock.json",
   "tsconfig.json",
@@ -148,6 +185,7 @@ try {
       },
     });
   }
+  if (cms === "sanity") await scaffoldSanity(target, project, dataset);
   // Build the Claude mirrors from the canonical skills even on Git checkouts
   // where Windows materializes a directory symlink as a plain text file.
   const skills = path.join(target, skillsDirectory);
@@ -168,6 +206,34 @@ try {
     await readFile(path.join(target, "package.json"), "utf8"),
   );
   pkg.name = name;
+  if (cms === "sanity") {
+    pkg.scripts["build:site"] = "node scripts/build-site.mjs";
+    pkg.scripts["build:cloudflare"] =
+      "npm --prefix studio ci --no-audit --no-fund && npm run build:site";
+    pkg.scripts.deploy = "npm run build:site && wrangler deploy";
+  }
+  const motion = path.join(target, "src/lib/motion");
+  if (native) await rm(path.join(motion, "gsap.ts"), { force: true });
+  if (!kugiri) await rm(path.join(motion, "text.ts"), { force: true });
+
+  if (
+    (!native && !pkg.dependencies.gsap) ||
+    (kugiri && !pkg.dependencies.kugiri)
+  )
+    throw new Error(
+      "Generate this configuration from the full starter checkout.",
+    );
+  const enginePath = path.join(motion, "engine.ts");
+  let entry = await readFile(enginePath, "utf8");
+  if (native) entry = entry.replace('from "./gsap"', 'from "./native"');
+  if (!kugiri)
+    entry = entry.replace(
+      /\(\) =>\s*import\("\.\/text"\)/,
+      "async () => undefined",
+    );
+  await writeFile(enginePath, entry);
+  const omitted = [...(native ? ["gsap"] : []), ...(!kugiri ? ["kugiri"] : [])];
+  for (const dep of omitted) delete pkg.dependencies[dep];
   await writeFile(
     path.join(target, "package.json"),
     JSON.stringify(pkg, null, 2) + "\n",
@@ -175,6 +241,11 @@ try {
   const lock = JSON.parse(
     await readFile(path.join(target, "package-lock.json"), "utf8"),
   );
+  // Both optional packages are leaves in the lockfile.
+  for (const dep of omitted) {
+    delete lock.packages[""].dependencies[dep];
+    delete lock.packages["node_modules/" + dep];
+  }
   lock.name = name;
   lock.packages[""].name = name;
   await writeFile(
@@ -209,5 +280,10 @@ try {
   throw error;
 }
 console.log(
-  `Created ${target}\nNext: cd ${JSON.stringify(target)}\nRun npm ci, then npm run dev.\nCloudflare Worker: ${name}. Follow docs/cloudflare.md to add the Worker and publish through Stacki; GitHub and terminal deployment are alternatives.\nSet SITE_NAME and replace demo content before launch.`,
+  `Created ${target}\nNext: cd ${JSON.stringify(target)}\nRun npm ci, then npm run dev.\nCloudflare Worker: ${name}. ${cms === "sanity" ? "See docs/sanity.md for Workers Builds and Studio hosting." : "Follow docs/cloudflare.md to add the Worker and publish through Stacki; GitHub and terminal deployment are alternatives."}\nSet SITE_NAME and replace demo content before launch.`,
 );
+if (cms === "sanity") {
+  console.log(
+    "Sanity: run npm --prefix studio install, then npm --prefix studio run check. Commit studio/package-lock.json and run npm run build:site. Leave Stacki Hosting off when using Workers Builds.",
+  );
+}

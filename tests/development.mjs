@@ -113,7 +113,7 @@ try {
   await page.keyboard.press("Shift+F");
   await page.locator("[data-motion-diagnostics]").waitFor();
   await page.waitForFunction(() =>
-    /GSAP clock \d+ fps/.test(
+    /Motion clock \d+ fps/.test(
       document.querySelector("[data-motion-diagnostics]").textContent,
     ),
   );

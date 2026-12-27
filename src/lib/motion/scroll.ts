@@ -1,5 +1,5 @@
 import { smooth, type Smooth } from "@alpacka/scroll";
-import { ScrollTrigger } from "./gsap";
+import { scrollHooks } from "./engine";
 import { observeMotion } from "./policy";
 import type { Scope } from "./scope";
 
@@ -43,7 +43,7 @@ export function lockScroll() {
 
 export function refreshMotion() {
   scroller?.resize();
-  ScrollTrigger.refresh();
+  scrollHooks.refresh?.();
 }
 
 export function scrollState() {
@@ -78,7 +78,7 @@ export function startScroll(scope: Scope) {
     const restoration = history.scrollRestoration;
     scroller = smooth();
     history.scrollRestoration = restoration;
-    scroller.on("scroll", () => ScrollTrigger.update());
+    if (scrollHooks.update) scroller.on("scroll", scrollHooks.update);
     if (locks.size) applyLock();
   });
   let frame = 0;

@@ -1,6 +1,6 @@
 # Cloudflare Workers setup
 
-Publish through Stacki as the main workflow. Astro builds the site's static pages into `dist/`. A small standalone Worker handles `/api/contact` alongside those assets; no Astro adapter is needed for this handler. See [contact form setup](contact-forms.md) and [Cloudflare's Astro guide](https://developers.cloudflare.com/workers/framework-guides/web-apps/astro/).
+For automated Sanity publishing, use Workers Builds and leave Stacki Hosting off. See [Sanity setup](sanity.md#automatic-publishing). For local content, publish through Stacki by default. Astro builds the site's static pages into `dist/`. A small standalone Worker handles `/api/contact` alongside those assets; no Astro adapter is needed for this handler. See [contact form setup](contact-forms.md) and [Cloudflare's Astro guide](https://developers.cloudflare.com/workers/framework-guides/web-apps/astro/).
 
 ## Set up Cloudflare once
 
@@ -65,6 +65,8 @@ Choose this if you want pushes to GitHub to deploy through Cloudflare Workers Bu
 | Deploy command    | `npx wrangler deploy`                                                                               |
 | Node version      | Set build variable `NODE_VERSION` to `22.23.4`, or a tested newer version satisfying `package.json` |
 
+For Sanity sites use `npm run build:cloudflare` in Workers Builds and `npx wrangler deploy` for deployment. Commit studio/package-lock.json and follow [automatic publishing](sanity.md#automatic-publishing). Leave Stacki Hosting off.
+
 Workers Builds uses the installed Wrangler dependency. Keep the separate build and deploy commands above; `npm run deploy` already builds and would repeat the build if used after the build command. For branch previews, enable preview builds and retain Cloudflare's default preview command instead of using the production deploy command. See [Workers Builds configuration](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) and the [build image](https://developers.cloudflare.com/workers/ci-cd/builds/build-image/).
 
 4. Deploy and test the assigned `workers.dev` URL. Subsequent pushes to the production branch rebuild and deploy automatically. Review branch previews before merging changes.
@@ -107,3 +109,7 @@ A dry run does not verify account permissions, DNS, certificates or the live sit
 - If adding Astro on-demand routes, Actions or sessions, configure a compatible `@astrojs/cloudflare` adapter using the current [Astro deployment guide](https://docs.astro.build/en/guides/deploy/cloudflare/). Preserve or deliberately integrate the standalone contact handler when changing the Worker entry point. The included handler does not make Astro pages server-rendered.
 
 Local builds and dry runs are separate from a live Cloudflare deployment. Record the real deployment URL and checks in the client project's verification notes once its account and domain are connected.
+
+## Static redirects
+
+Add exact same-site paths to `redirects.json`. For example, after creating a projects route, use `[{"from":"/work","to":"/projects","status":301}]`. An empty list leaves the output alone. The build emits `dist/_redirects` for Cloudflare Static Assets. A conflicting public/_redirects file fails the build. Use unique source paths and direct destinations. The generator accepts 301 and 302, rejects chains, loops and /api paths and uses simple alphanumeric, underscore and hyphen segments. Test the status and Location on Cloudflare before launch. Astro preview does not emulate Cloudflare redirect rules.

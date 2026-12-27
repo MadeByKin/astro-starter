@@ -40,7 +40,7 @@ if (import.meta.env.DEV) {
 | `lcpCandidateMs`                           | Latest observed Largest Contentful Paint candidate.                                                                 |
 | `clsSessionWindow`                         | Largest observed layout-shift session window, excluding recent-input shifts; one-second gap and five-second window. |
 | `observedLongTasks` / `observedBlockingMs` | Long-task count and accumulated duration beyond 50ms.                                                               |
-| FPS / frame gaps                           | Wall-time samples of the GSAP clock against a target rate, 60fps by default.                                        |
+| FPS / frame gaps                           | Wall-time samples of the Motion clock against a target rate, 60fps by default.                                        |
 
 Unavailable readings are `null`. Paint/layout readings remain document-scoped across ClientRouter navigation; route durations are logged separately.
 
@@ -48,7 +48,7 @@ These are local development observations. Head-to-module time is not isolated JS
 
 ## Cleanup and sampling
 
-Frame sampling is opt-in on the shared GSAP clock. It pauses with motion/visibility policy and discards paused intervals. `stopFrameTracking()` removes the subscription. Buffers are bounded to 120 frame samples, 60 gaps and 100 measures.
+Frame sampling is opt-in on the shared Motion clock. It pauses with motion/visibility policy and discards paused intervals. `stopFrameTracking()` removes the subscription. Buffers are bounded to 120 frame samples, 60 gaps and 100 measures.
 
 `cleanup()` disconnects observers/listeners, stops sampling, clears Tick’s measures and restores/removes its console global. Hot disposal also cleans up; refreshing starts a new session. The Shift+F panel owns an independently disposable sampling scope.
 

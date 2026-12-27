@@ -1,0 +1,16 @@
+{
+  "name": "site-studio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "sanity dev",
+    "build": "sanity build --yes --no-source-maps",
+    "check": "sanity schema validate"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sanity": "7.1.0",
+    "styled-components": "6.7.0"
+  }
+}

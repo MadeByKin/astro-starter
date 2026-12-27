@@ -2,14 +2,32 @@
 import { defineConfig, fontProviders } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 import { SITE_URL } from "./src/consts.ts";
+import { staticSeo } from "./scripts/static-seo.mjs";
+import redirects from "./redirects.json" with { type: "json" };
 import { isNoindexRoute } from "./src/utils/seo.ts";
 
+const seo = staticSeo(redirects);
 export default defineConfig({
   site: SITE_URL,
   trailingSlash: "never",
   integrations: [
+    {
+      name: "lumos-catalogue",
+      hooks: {
+        "astro:config:setup"({ command, injectRoute }) {
+          if (command === "dev") {
+            injectRoute({
+              pattern: "/design-system",
+              entrypoint: "./src/catalogue/index.astro",
+            });
+          }
+        },
+      },
+    },
+    seo.integration,
     sitemap({
-      filter: (page) => !isNoindexRoute(new URL(page).pathname),
+      filter: (page) =>
+        seo.include(page) && !isNoindexRoute(new URL(page).pathname),
     }),
   ],
   fonts: [

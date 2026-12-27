@@ -12,3 +12,5 @@ Check keyboard navigation, dialog Escape and focus return, concurrent scroll loc
 Before client release, set the site identity and origin, replace the demo assets and check the remaining routes and links. Cloudflare Workers Static Assets serves `dist/`. The standalone Worker handles `/api/contact`. Use `docs/cloudflare.md` for local routing checks and a Wrangler dry run, and `docs/contact-forms.md` for binding setup and a real inbox check when the client uses contact forms. Configure an Astro adapter separately for on-demand Astro routes.
 
 Make the current work reviewable locally before deployment. Deploy only to the user's requested environment and source of truth; this skill does not authorize publication. Report check results and any material untested integration.
+
+Read astro-lumos-seo for the rendered metadata, sitemap and redirects. If studio/sanity.config.js exists, follow docs/sanity.md for Studio validation, published-data checks and client handover. Never use a local fixture as evidence of a live CMS connection.

@@ -1,6 +1,6 @@
 # Motion and resource ownership
 
-`BaseLayout.astro` includes exactly one `SiteRuntime`. `src/lib/motion/scroll.ts` owns one `@alpacka/scroll` instance using `smooth()` with its default wheel easing. In 0.4.0 Alpacka runs its own animation frame loop. GSAP continues to drive animations and receives scroll updates. Alpacka observes the document size. The runtime also queues a refresh after font and image loads, viewport resizes and editor morphs. Touch, keyboard, anchors and scrollable dialogs use browser scrolling.
+`BaseLayout.astro` includes exactly one `SiteRuntime`. `src/lib/motion/scroll.ts` owns one `@alpacka/scroll` instance using `smooth()` with its default wheel easing. In 0.4.0 Alpacka runs its own animation frame loop. The default GSAP adapter receives scroll updates when installed. Alpacka observes the document size. The runtime also queues a refresh after font and image loads, viewport resizes and editor morphs. Touch, keyboard, anchors and scrollable dialogs use browser scrolling.
 
 `defineBehaviour` registers a browser custom element once. Each connected instance receives a fresh `Scope`; removal aborts its listeners and runs cleanup in reverse order. It also disposes on `pagehide` and remounts on `pageshow` for back/forward cache restoration. A `site:content-updated` event remounts connected component instances after an editor updates their internals. The shared SiteRuntime opts out of that remount: it refreshes geometry while retaining the current editor mode and Alpacka instance. A failed setup disposes its partial resources and leaves static HTML available.
 
@@ -39,10 +39,27 @@ Resources GSAP does not own still need explicit disposal. Use `scope.defer` for 
 
 Inherited interactive components have been adapted to instance scopes (including navigation, dropdowns, tabs, sliders, marquee, accordion, modal, form and range). They use display-contents lifecycle hosts around their semantic roots; keep those hosts when editing. The library video examples use the HLS components, whose owning interactions manage playback through the shared motion policy. Review future upstream Lumos upgrades rather than overwriting these adapters.
 
-For continuous custom effects, `onMotionFrame(scope, callback)` in `src/lib/motion/subscriptions.ts` shares GSAP's existing clock and pauses/removes its subscription when motion is disabled or the scope is disposed. `time` and `delta` are seconds. `observeViewport(scope, callback)` shares one window resize listener and coalesces work into a single frame; a component ResizeObserver remains appropriate for element sizing. See docs/federico-comparison.md for examples.
+For continuous custom effects, `onMotionFrame(scope, callback)` in `src/lib/motion/subscriptions.ts` shares the selected engine clock and pauses/removes its subscription when motion is disabled or the scope is disposed. `time` and `delta` are seconds. `observeViewport(scope, callback)` shares one window resize listener and coalesces work into a single frame; a component ResizeObserver remains appropriate for element sizing. See docs/federico-comparison.md for examples.
 
 Development-only diagnostics are dynamically imported behind `import.meta.env.DEV`. Shift+F opens/closes a panel without collecting or sending telemetry. Closing it disposes its frame and viewport subscriptions. Production builds exclude this module.
 
 The marquee stays still when reduced motion is requested. Its Play button allows motion for that instance. Hiding the tab, switching to editor design mode or explicitly disabling site motion still pauses it.
 
 The HLS media components own playback through instance scopes. Autoplay follows `observeMotion` and viewport visibility; explicit foreground playback remains usable with reduced motion and pauses on hidden tabs/editor design mode. See [HLS video](hls-video.md) for loading and resume behaviour.
+
+## Choosing motion per project
+
+The full starter includes GSAP and Kugiri for development. Generated sites use GSAP by default. Select `--motion=native` to omit GSAP and ScrollTrigger. Add `--kugiri` with either profile for a lazy text splitter. The installer removes unused packages and their adapters. Generate new configurations from the full starter.
+
+| Attribute | Behaviour |
+| --- | --- |
+| `data-reveal="up"` | Project engine |
+| `data-reveal="native"` | Web Animations API in either profile |
+| `data-reveal="lines"` or `"words"` | Kugiri plus native animation on plain text. Static when omitted |
+| `data-reveal="off"` | No enhancement |
+
+Use `data-reveal-distance` in rem (0–4) and `data-reveal-duration` in seconds (0.1–2). Visit `/design-system` during development for examples. Text is split only at entry after fonts settle and restored on completion, width or font change, cancellation and teardown. Keep rich or interactive text intact. The original content stays readable with JavaScript off.
+
+For a different library, use the existing scope for local animation and dispose its resources on motion changes. When replacing the project default, implement the exports selected in `src/lib/motion/engine.ts`. The clock accepts a callback with seconds, delta milliseconds and frame number. The reveal function returns a disposer. Scroll hooks are optional. Keep one Alpacka owner and one shared subscription clock. The GSAP example above applies to projects that include that adapter.
+
+Use `TEST_KUGIRI=1 npm run test:browser` against a production preview with Kugiri installed. Run `npm run test:development` against a development server for the clock and viewport lifecycle.

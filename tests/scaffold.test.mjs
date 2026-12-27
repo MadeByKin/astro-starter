@@ -35,6 +35,13 @@ test("scaffolding copies a clean project and refuses existing or recursive desti
     const lock = JSON.parse(
       await readFile(path.join(target, "package-lock.json"), "utf8"),
     );
+    const component = path.join(target, "scripts/create-component.mjs");
+    const create = (name) =>
+      spawnSync(process.execPath, [component, name], { encoding: "utf8" });
+    assert.equal(create("ProjectCaption").status, 0);
+    assert.notEqual(create("ProjectCaption").status, 0);
+    assert.notEqual(create("../Escape").status, 0);
+    await access(path.join(target, "src/catalogue/ProjectCaption.story.astro"));
     assert.equal(pkg.name, "client-site");
     assert.equal(lock.packages[""].name, pkg.name);
     const worker = await readFile(path.join(target, "wrangler.jsonc"), "utf8");
@@ -48,7 +55,12 @@ test("scaffolding copies a clean project and refuses existing or recursive desti
     await access(path.join(target, "docs/contact-forms.md"));
     await access(path.join(target, ".env.example"));
     await access(path.join(target, ".dev.vars.example"));
-    assert.equal(pkg.scripts.deploy, "npm run build && wrangler deploy");
+    const sourcePackage = JSON.parse(
+      await readFile(new URL("../package.json", import.meta.url), "utf8"),
+    );
+    assert.equal(pkg.scripts.deploy, sourcePackage.scripts.deploy);
+    if (sourcePackage.name === "astro-lumos-starter")
+      assert.equal(pkg.scripts.deploy, "npm run build && wrangler deploy");
     assert.ok(pkg.devDependencies.wrangler);
     await access(path.join(target, "docs/cloudflare.md"));
     for (const file of [
@@ -224,3 +236,148 @@ for (const tool of ["codex", "claude"]) {
     }
   });
 }
+
+test("motion selection keeps manifest, lockfile and engine imports aligned", async (t) => {
+  const folder = await mkdtemp(path.join(os.tmpdir(), "motion-starter-"));
+  t.after(() => rm(folder, { recursive: true, force: true }));
+  const script = fileURLToPath(
+    new URL("../scripts/create-project.mjs", import.meta.url),
+  );
+  const original = JSON.parse(
+    await readFile(new URL("../package.json", import.meta.url), "utf8"),
+  );
+  if (!original.dependencies.gsap || !original.dependencies.kugiri)
+    return t.skip("Full starter only");
+  for (const [name, args] of [
+    ["standard", []],
+    ["native", ["--motion=native"]],
+    ["split", ["--motion=native", "--kugiri"]],
+  ]) {
+    const dir = path.join(folder, name);
+    const result = spawnSync(process.execPath, [script, dir, ...args], {
+      encoding: "utf8",
+    });
+    assert.equal(result.status, 0, result.stderr);
+    const lock = JSON.parse(
+      await readFile(path.join(dir, "package-lock.json"), "utf8"),
+    );
+    const pkg = JSON.parse(
+      await readFile(path.join(dir, "package.json"), "utf8"),
+    );
+    assert.deepEqual(pkg.dependencies, lock.packages[""].dependencies);
+    for (const [dep, enabled] of [
+      ["gsap", name === "standard"],
+      ["kugiri", name === "split"],
+    ]) {
+      assert.equal(Boolean(pkg.dependencies[dep]), enabled);
+      assert.equal(Boolean(lock.packages["node_modules/" + dep]), enabled);
+    }
+    const entry = await readFile(
+      path.join(dir, "src/lib/motion/engine.ts"),
+      "utf8",
+    );
+    assert.ok(entry.includes(name === "standard" ? "./gsap" : "./native"));
+    assert.equal(entry.includes('"./text"'), name === "split");
+  }
+});
+
+test("Sanity is opt-in and requires an explicit, consistent dataset", async (t) => {
+  const folder = await mkdtemp(path.join(os.tmpdir(), "lumos-sanity-"));
+  t.after(() => rm(folder, { recursive: true, force: true }));
+  const file = new URL("../templates/sanity/studio.js.tpl", import.meta.url);
+  try {
+    await access(file);
+  } catch {
+    return t.skip("Generator templates live in the maintained starter");
+  }
+  const script = fileURLToPath(
+    new URL("../scripts/create-project.mjs", import.meta.url),
+  );
+  const dir = path.join(folder, "site");
+  const create = (...args) =>
+    spawnSync(process.execPath, [script, dir, "--cms=sanity", ...args], {
+      encoding: "utf8",
+    });
+  const project = "--sanity-project=abc123";
+  assert.notEqual(create(project).status, 0);
+  assert.notEqual(create(project, "--sanity-dataset=../bad").status, 0);
+  assert.notEqual(
+    create(project, "--sanity-dataset=preview", "--cms=local").status,
+    0,
+  );
+  const result = create(project, "--sanity-dataset=preview");
+  assert.equal(result.status, 0, result.stderr);
+  const read = (file) => readFile(path.join(dir, file), "utf8");
+  assert.match(await read("studio/sanity.config.js"), /dataset: "preview"/);
+  assert.match(await read("studio/sanity.config.js"), /projectId: "abc123"/);
+  const loader = await read("src/content.config.ts");
+  assert.match(loader, /abc123\.api\.sanity\.io.*\/query\/preview/);
+  assert.match(loader, /perspective: "published"/);
+  assert.match(await read("studio/sanity.config.js"), /ProjectPreview/);
+  assert.match(await read("wrangler.jsonc"), /studio\/\*/);
+  assert.match(await read("studio/ProjectPreview.jsx"), /displayed/);
+  assert.match(await read("docs/sanity.md"), /Automatic publishing/);
+  assert.match(await read("tests/draft-preview.mjs"), /renderProject/);
+  assert.match(await read("worker/index.mjs"), /handleContact/);
+  assert.match(
+    JSON.parse(await read("package.json")).scripts.deploy,
+    /build:site/,
+  );
+  assert.match(await read("scripts/build-site.mjs"), /lumos-preview/);
+  assert.match(
+    JSON.parse(await read("package.json")).scripts["build:cloudflare"],
+    /studio ci/,
+  );
+  assert.doesNotMatch(loader, /__PROJECT__|__DATASET__|snapshot/);
+  assert.doesNotMatch(await read(".gitignore"), /^studio\/$/m);
+  for (const name of [
+    "src/pages/projects/[slug].astro",
+    "src/pages/projects/index.astro",
+    "src/components/content/ProjectSection.astro",
+    "redirects.json",
+  ])
+    await access(path.join(dir, name));
+  await assert.rejects(access(path.join(dir, ".env")));
+});
+
+test("redirect rules reject loops, chains, duplicate paths and unsafe destinations", async () => {
+  const { redirectRules } = await import("../scripts/static-seo.mjs");
+  const row = { from: "/old", to: "/projects", status: 301 };
+  assert.equal(redirectRules([row]), "/old /projects 301\n");
+  for (const to of [
+    "/old",
+    "/OLD",
+    "//remote",
+    "/api/contact",
+    "/x\n/y",
+    "https://example.com",
+  ])
+    assert.throws(() => redirectRules([{ ...row, to }]));
+  assert.throws(() => redirectRules([row, row]));
+  assert.throws(() =>
+    redirectRules([row, { ...row, from: "/projects", to: "/new" }]),
+  );
+  assert.throws(() => redirectRules([{ ...row, status: 200 }]));
+});
+
+test("sitemap filter follows rendered robots metadata", async (t) => {
+  const { staticSeo } = await import("../scripts/static-seo.mjs");
+  const dir = await mkdtemp(path.join(os.tmpdir(), "lumos-seo-"));
+  const { pathToFileURL } = await import("node:url");
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const seo = staticSeo([]);
+  const build = () =>
+    seo.integration.hooks["astro:build:done"]({
+      dir: pathToFileURL(dir + path.sep),
+      pages: [{ pathname: "" }],
+    });
+  await writeFile(
+    path.join(dir, "index.html"),
+    '<head><meta name="robots" content="noindex, nofollow"></head>',
+  );
+  await build();
+  assert.equal(seo.include("https://example.com/"), false);
+  await writeFile(path.join(dir, "index.html"), "<head></head>");
+  await build();
+  assert.equal(seo.include("https://example.com/"), true);
+});

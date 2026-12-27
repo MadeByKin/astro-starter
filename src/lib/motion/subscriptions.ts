@@ -1,10 +1,10 @@
-import { gsap } from "./gsap";
+import { clock } from "./engine";
 import { observeMotion } from "./policy";
 import type { Scope } from "./scope";
 
 export type MotionFrame = { time: number; delta: number; frame: number };
 
-/** Use the existing GSAP clock; no independent requestAnimationFrame loop. */
+/** Use the shared project clock; no independent requestAnimationFrame loop. */
 export function onMotionFrame(
   scope: Scope,
   callback: (frame: MotionFrame) => void,
@@ -14,7 +14,7 @@ export function onMotionFrame(
   const tick = (time: number, deltaMs: number, frame: number) =>
     callback({ time, delta: deltaMs / 1000, frame });
   const stop = () => {
-    if (active) gsap.ticker.remove(tick);
+    if (active) clock.remove(tick);
     active = false;
   };
   scope.defer(stop);
@@ -25,7 +25,7 @@ export function onMotionFrame(
     }
     if (!active) {
       active = true;
-      gsap.ticker.add(tick);
+      clock.add(tick);
     }
   });
 }

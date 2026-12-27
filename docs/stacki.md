@@ -18,7 +18,7 @@ Run `npm run audit:astro` for markup and accessibility warnings and `npm run aud
 
 ## Publish to Cloudflare
 
-Publishing through Stacki is the main deployment workflow. In Publish settings, select your Cloudflare account, choose **Add Worker**, enter the generated project name and save the selected hosting destination. With **Hosting** enabled, the next publish creates the Worker using the project's Cloudflare configuration.
+For automated Sanity publishing, use Workers Builds and leave Stacki Hosting off. See [Sanity setup](sanity.md#automatic-publishing). For local content, publish through Stacki by default. In Publish settings, select your Cloudflare account, choose **Add Worker**, enter the generated project name and save the selected hosting destination. With **Hosting** enabled, the next publish creates the Worker using the project's Cloudflare configuration.
 
 The **GitHub** option publishes source changes; **Hosting** publishes the site. Both can be enabled together. When Stacki handles hosting, leave Cloudflare's separate automatic GitHub builds disconnected to avoid duplicate deployments. See [Cloudflare setup](cloudflare.md) for the full publishing steps, domains and alternative GitHub/terminal workflows. Live Stacki-to-Cloudflare publishing still needs validation for each connected project.
 
@@ -49,3 +49,16 @@ When creating a page with **BaseLayout**, check the Navigator hierarchy after in
 6. Check browser navigation, history, keyboard controls and reduced motion outside the editor.
 
 Component lifecycle hosts use `display: contents`. If selection behaves unexpectedly, check Stacki's source mapping before changing those hosts. Configure and test any CMS schemas, Sanity access and publishing flow for the client project.
+
+## Sanity trial
+
+For [automatic Sanity publishing](sanity.md#automatic-publishing), leave Hosting off in Stacki. Clients can preview and publish projects at `/studio/structure` without opening Stacki.
+
+Open an isolated generated site in Stacki. In Settings → CMS connections use Log in with Sanity, then select the intended project and dataset for that site. Keep tokens out of source. Confirm the selected dataset before editing.
+
+1. Record the published and draft versions of a test project. Change only its summary in Stacki. Check the Sanity draft and published perspectives separately to establish what Save does.
+2. Edit the same draft in Sanity and verify the change appears back in Stacki. Check linked records and slug fields. Test conflicting unsaved changes on disposable data.
+3. Verify the published build excludes unpublished projects. After publishing, run the chosen build pipeline once, verify the new route, metadata and sitemap, then test unpublishing.
+4. Treat content synchronisation, visual previews and static deployment as separate checks. Keep one hosting publisher per project.
+
+See [Sanity setup and handover](sanity.md) before editing. In the tested editor, closing and reopening the collection refreshed external changes. A stale open item could overwrite the same field without warning.

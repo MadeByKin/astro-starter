@@ -1,6 +1,6 @@
 # Astro Lumos Starter
 
-An Astro starter with Lumos components, Alpacka smooth scrolling, GSAP animations, page transitions and Stacki editing support. Includes project instructions and skills for Codex and Claude Code.
+An Astro starter with Lumos components, Alpacka smooth scrolling, configurable animation (GSAP by default), page transitions and Stacki editing support. Includes project instructions and skills for Codex and Claude Code.
 
 ## Start a project
 
@@ -14,6 +14,22 @@ cd astro-lumos-starter
 ```
 
 Open the checkout in Codex or Claude Code. In the prompts below, use `Use $skill-name …` in Codex or `/skill-name …` in Claude Code. Both use the same repository skills. If a skill is missing, restart your tool or ask it to read the corresponding `.agents/skills/<name>/SKILL.md`.
+
+### Optional Sanity CMS
+
+The default project keeps local Astro content. Add `--cms=sanity --sanity-project=yourprojectid --sanity-dataset=production` for a hosted Studio with project draft previews, published project routes and optional automatic Cloudflare rebuilds. Use the actual dataset selected in Stacki. See [Sanity setup and handover](docs/sanity.md) and [static redirects](docs/cloudflare.md#static-redirects).
+
+### Motion and component examples
+
+Run these from the original starter. The native profile omits GSAP. Kugiri is optional with either motion engine.
+
+```sh
+npm run new -- ../studio-site
+npm run new -- ../editorial-site --kugiri
+npm run new -- ../native-site --motion=native --kugiri
+```
+
+For a reusable content component, run `npm run create:component -- ProjectCaption` to create a starting point and a local story. Existing files are protected. During development, open `/design-system` for local motion and button examples. The route is excluded from production. See [motion choices](docs/motion.md#choosing-motion-per-project) and the [Stacki CMS trial](docs/stacki.md#sanity-trial).
 
 ### New project checklist
 
@@ -94,7 +110,7 @@ The installer copies the skill to your tool’s user-level skills folder and rec
 ## Included
 
 - Lumos components and page-building skills.
-- Alpacka wheel easing with native touch and anchor navigation. The trial uses Alpacka’s own animation loop alongside the GSAP ticker.
+- Alpacka wheel easing with native touch and anchor navigation. The selected engine provides the shared motion clock.
 - Data-attribute animations, scoped cleanup and live reduced-motion support.
 - Astro ClientRouter with fade, slide and disabled-animation options.
 - Accessible dialog/dropdown controls with independent state and scroll locks.
@@ -129,7 +145,8 @@ With Google Chrome installed, skip the Chromium download and set `PLAYWRIGHT_CHA
 - Set the client name, description, language and canonical origin in `src/consts.ts`. Match the final HTTPS origin in `wrangler.jsonc`.
 - Replace the logos, favicon, social image and demo content. When removing demo pages, update the header, footer and browser tests that link to them.
 - If the site accepts enquiries, configure the sender, inbox, Turnstile keys and Worker bindings. Submit from the final domain and confirm receipt and Reply-To. [Contact form setup](docs/contact-forms.md)
-- In Stacki, select the client’s Cloudflare account and Worker, save the publish settings and publish with **Hosting** enabled. Verify an inner page and the custom 404 at the deployed URL. [Cloudflare publishing and domains](docs/cloudflare.md#publish-through-stacki-recommended)
+- For automated Sanity publishing, [configure Workers Builds and the webhook](docs/sanity.md#automatic-publishing) and leave Stacki Hosting off.
+- For Stacki-hosted publishing, select the client’s Cloudflare account and Worker, save the publish settings and publish with **Hosting** enabled. Verify an inner page and the custom 404 at the deployed URL. [Cloudflare publishing and domains](docs/cloudflare.md#publish-through-stacki-recommended)
 
 ## Page and behaviour structure
 
