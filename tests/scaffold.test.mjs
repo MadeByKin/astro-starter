@@ -59,7 +59,7 @@ test("scaffolding copies a clean project and refuses existing or recursive desti
       await readFile(new URL("../package.json", import.meta.url), "utf8"),
     );
     assert.equal(pkg.scripts.deploy, sourcePackage.scripts.deploy);
-    if (sourcePackage.name === "astro-lumos-starter")
+    if (sourcePackage.name === "astro-starter")
       assert.equal(pkg.scripts.deploy, "npm run build && wrangler deploy");
     assert.ok(pkg.devDependencies.wrangler);
     await access(path.join(target, "docs/cloudflare.md"));
@@ -124,17 +124,17 @@ test("scaffolding copies a clean project and refuses existing or recursive desti
       await assert.rejects(access(path.join(target, excluded)));
     }
     await access(
-      path.join(target, ".claude/skills/astro-lumos-interaction/SKILL.md"),
+      path.join(target, ".claude/skills/astro-starter-interaction/SKILL.md"),
     );
     assert.match(
       await readFile(path.join(target, "CLAUDE.md"), "utf8"),
       /@AGENTS\.md/,
     );
     await access(
-      path.join(target, ".agents/skills/astro-lumos-starter/SKILL.md"),
+      path.join(target, ".agents/skills/astro-starter/SKILL.md"),
     );
     await access(
-      path.join(target, ".claude/skills/astro-lumos-starter/SKILL.md"),
+      path.join(target, ".claude/skills/astro-starter/SKILL.md"),
     );
     await writeFile(path.join(target, "keep.txt"), "preserve me");
     assert.notEqual(run(target).status, 0);
@@ -189,7 +189,7 @@ for (const tool of ["codex", "claude"]) {
     );
     const source = fileURLToPath(new URL("..", import.meta.url));
     const config = path.join(folder, tool);
-    const destination = path.join(config, "skills/astro-lumos-starter");
+    const destination = path.join(config, "skills/astro-starter");
     const run = (...args) =>
       spawnSync(process.execPath, [script, ...args], {
         encoding: "utf8",
@@ -212,7 +212,7 @@ for (const tool of ["codex", "claude"]) {
       assert.equal(
         installed,
         await readFile(
-          path.join(source, ".agents/skills/astro-lumos-starter/SKILL.md"),
+          path.join(source, ".agents/skills/astro-starter/SKILL.md"),
           "utf8",
         ),
       );

@@ -8,7 +8,7 @@ if (!/^[a-f0-9]{40}$/.test(pkg.lumos?.commit || ""))
 const get = async (url) => {
   const response = await fetch(url, {
     headers: {
-      "User-Agent": "astro-lumos-starter-update-check",
+      "User-Agent": "astro-starter-update-check",
       Accept: "application/vnd.github+json",
     },
     signal: AbortSignal.timeout(20000),

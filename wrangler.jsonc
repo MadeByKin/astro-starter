@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "astro-lumos-starter",
+  "name": "astro-starter",
   "compatibility_date": "2026-11-14",
   "main": "./worker/index.mjs",
   "vars": {

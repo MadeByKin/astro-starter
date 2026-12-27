@@ -2,7 +2,7 @@
 
 Reference: Federico Valla’s [Webflow development setup](https://github.com/vallafederico/webflow-dev-setup), reviewed on 11 November 2026 at commit `0ff2c52f0922b652072d97b0e5d297ea3a37484a`. This maps useful development patterns to the Astro starter.
 
-| Pattern                              | Astro Lumos approach                                                                                                              |
+| Pattern                              | Astro Starter approach                                                                                                              |
 | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
 | Build, assets and live reload        | Astro/Vite bundle the project and serve its assets.                                                                               |
 | Component discovery and cleanup      | Custom elements use `defineBehaviour` and an instance-owned `Scope`. Shared effects scan explicit data attributes.                |

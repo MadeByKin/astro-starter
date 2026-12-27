@@ -18,8 +18,8 @@ const configDirectory =
 const toolName = tool === "claude" ? "Claude Code" : "Codex";
 
 const starter = fileURLToPath(new URL("..", import.meta.url));
-const source = path.join(starter, ".agents/skills/astro-lumos-starter");
-const destination = path.join(configDirectory, "skills", "astro-lumos-starter");
+const source = path.join(starter, ".agents/skills/astro-starter");
+const destination = path.join(configDirectory, "skills", "astro-starter");
 try {
   await access(destination);
   throw new Error(

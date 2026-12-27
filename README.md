@@ -1,4 +1,4 @@
-# Astro Lumos Starter
+# Astro Starter
 
 An Astro starter with Lumos components, Alpacka smooth scrolling, configurable animation (GSAP by default), page transitions and Stacki editing support. Includes project instructions and skills for Codex and Claude Code.
 
@@ -9,15 +9,23 @@ Use Node 22.23.4+ and npm 9.6.5+. Create each client site in a separate folder. 
 Clone the starter into a location of your choice:
 
 ```sh
-git clone https://github.com/MadeByKin/astro-lumos-starter.git
-cd astro-lumos-starter
+git clone https://github.com/MadeByKin/astro-starter.git
+cd astro-starter
 ```
 
 Open the checkout in Codex or Claude Code. In the prompts below, use `Use $skill-name …` in Codex or `/skill-name …` in Claude Code. Both use the same repository skills. If a skill is missing, restart your tool or ask it to read the corresponding `.agents/skills/<name>/SKILL.md`.
 
 ### Optional Sanity CMS
 
-The default project keeps local Astro content. Add `--cms=sanity --sanity-project=yourprojectid --sanity-dataset=production` for a hosted Studio with project draft previews, published project routes and optional automatic Cloudflare rebuilds. Use the actual dataset selected in Stacki. See [Sanity setup and handover](docs/sanity.md) and [static redirects](docs/cloudflare.md#static-redirects).
+Run `npm run new -- ../client-site` for local Astro content. You can omit the CMS option. Choose Sanity when creating the project if clients need Studio, draft previews and automatic publishing.
+
+```sh
+npm run new -- ../client-site --cms=sanity --sanity-project=yourprojectid --sanity-dataset=production
+```
+
+Replace the project ID and dataset with the client's values. The generator creates the integration locally. Connecting Cloudflare, Sanity and Stacki is a separate setup step.
+
+See [Sanity setup and handover](docs/sanity.md) and [static redirects](docs/cloudflare.md#static-redirects).
 
 ### Motion and component examples
 
@@ -37,7 +45,7 @@ For a reusable content component, run `npm run create:component -- ProjectCaptio
 - [ ] From the starter checkout, ask your assistant to generate a client project:
 
   ```text
-  Use $astro-lumos-starter to create /absolute/path/to/client-name,
+  Use $astro-starter to create /absolute/path/to/client-name,
   named client-name, with the website URL https://client-domain.com.
   Install dependencies, initialise a separate Git repository, and verify
   the starter works. Follow the copied project instructions and skills.
@@ -52,11 +60,11 @@ For a reusable content component, run `npm run create:component -- ProjectCaptio
 ### Example interaction prompt
 
 ```text
-Use $astro-lumos-interaction to implement an image gallery where selecting
+Use $astro-starter-interaction to implement an image gallery where selecting
 a thumbnail updates the main image with a short crossfade.
 ```
 
-Describe the interaction or attach reference screenshots. The skill handles the implementation conventions and practical browser checks. In Claude Code, use `/astro-lumos-interaction` followed by the same request.
+Describe the interaction or attach reference screenshots. The skill handles the implementation conventions and practical browser checks. In Claude Code, use `/astro-starter-interaction` followed by the same request.
 
 ### What keeps Codex and Claude Code consistent
 
@@ -79,7 +87,7 @@ Client projects are independent copies. The maintainer’s weekly task updates t
 From the original starter:
 
 ```sh
-cd /absolute/path/to/astro-lumos-starter
+cd /absolute/path/to/astro-starter
 npm run new -- /absolute/path/to/client-name --name=client-name --site=https://client-domain.com
 cd /absolute/path/to/client-name
 npm ci
@@ -91,7 +99,7 @@ The generator copies source, lockfile, skills and the shared Stacki presets, sty
 
 ### GitHub template alternative
 
-Choose **Use this template** on [GitHub](https://github.com/MadeByKin/astro-lumos-starter), then clone the new repository and run `npm ci`. This path skips the generator. Set the package name in `package.json` and both root name fields in `package-lock.json`, set `SITE_URL` in `src/consts.ts`, and set the Worker name, `CONTACT_ORIGIN` and a distinct rate-limit namespace ID in `wrangler.jsonc`. Continue from the Stacki step above.
+Choose **Use this template** on [GitHub](https://github.com/MadeByKin/astro-starter), then clone the new repository and run `npm ci`. This path skips the generator. Set the package name in `package.json` and both root name fields in `package-lock.json`, set `SITE_URL` in `src/consts.ts`, and set the Worker name, `CONTACT_ORIGIN` and a distinct rate-limit namespace ID in `wrangler.jsonc`. Continue from the Stacki step above.
 
 ### Optional global skill installation
 

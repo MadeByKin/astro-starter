@@ -1,4 +1,4 @@
-# Maintaining Astro Lumos Starter
+# Maintaining Astro Starter
 
 Lumos components and tokens are copied source. `package.json` records the integrated `lumos.version` and exact `lumos.commit` used as the three-way merge baseline.
 
@@ -22,7 +22,7 @@ The checker compares the baseline with the upstream main commit and reads its pa
 
 ## Scheduled publication
 
-The maintainer's configured Monday 09:00 Europe/London task follows this workflow and may push verified starter changes to `https://github.com/MadeByKin/astro-lumos-starter.git`, branch `main`. This authorisation applies only to the configured original checkout. Cloning the repository does not install a task or authorise publication of client projects.
+The maintainer's configured Monday 09:00 Europe/London task follows this workflow and may push verified starter changes to `https://github.com/MadeByKin/astro-starter.git`, branch `main`. This authorisation applies only to the configured original checkout. Cloning the repository does not install a task or authorise publication of client projects.
 
 Before publishing, confirm the exact checkout, branch and remote; fetch `origin`; review every outgoing commit; and recheck clean status and the validated HEAD. Remote main must be an ancestor of that HEAD. Use a normal `git push origin main`, then verify the remote SHA matches.
 
@@ -30,7 +30,7 @@ Stop publication if the remote advances or diverges, authentication fails, the t
 
 ## Preserve during upgrades
 
-Keep route-level section composition, shared attribute-driven animations/overlays, scoped cleanup, reduced motion, the trusted-origin Studio adapter, root viewport transitions and scrollbar preferences. Preserve local `astro-lumos-*` skills, their Claude links, `CLAUDE.md`, project-specific `AGENTS.md`/`LUMOS.md` rules and development-only Tick diagnostics. Optional global skill pointers stay local to each machine.
+Keep route-level section composition, shared attribute-driven animations/overlays, scoped cleanup, reduced motion, the trusted-origin Studio adapter, root viewport transitions and scrollbar preferences. Preserve local `astro-starter-*` skills, their Claude links, `CLAUDE.md`, project-specific `AGENTS.md`/`LUMOS.md` rules and development-only Tick diagnostics. Optional global skill pointers stay local to each machine.
 
 Preserve the standalone contact Worker, `wrangler.jsonc` routing/bindings, Form component's optional Turnstile lifecycle and client setup documentation. Keep the email and Turnstile defaults unconfigured in the reusable starter. Upstream form replacements must retain honest failure states, server-side validation and spam verification.
 
@@ -40,7 +40,7 @@ After committing a verified update:
 
 ```sh
 mkdir -p outputs
-git archive --format=zip --prefix=astro-lumos-starter/ --output=outputs/astro-lumos-starter.zip HEAD
+git archive --format=zip --prefix=astro-starter/ --output=outputs/astro-starter.zip HEAD
 ```
 
 The ignored ZIP contains tracked source from that commit. See [recorded validation](verification.md) for test coverage and [provenance](provenance.md) for the integrated baseline.

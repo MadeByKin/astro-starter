@@ -42,12 +42,12 @@ Keep page transitions on the root viewport (`transition:name="root"`) so navigat
 
 ## Example prompts for Codex and Claude Code
 
-Use these in the project checkout. In Claude Code, replace `Use $astro-lumos-interaction` with `/astro-lumos-interaction`.
+Use these in the project checkout. In Claude Code, replace `Use $astro-starter-interaction` with `/astro-starter-interaction`.
 
 **Change the default transition:**
 
 ```text
-Use $astro-lumos-interaction to change this site's default page transition
+Use $astro-starter-interaction to change this site's default page transition
 from fade to slide. Keep existing page overrides.
 ```
 
@@ -56,7 +56,7 @@ To apply one effect everywhere, replace “Keep existing page overrides” with 
 **Create a custom transition for one page:**
 
 ```text
-Use $astro-lumos-interaction to create a custom transition for /about:
+Use $astro-starter-interaction to create a custom transition for /about:
 a short fade with a subtle upward entrance lasting 0.35s. Keep the
 current default on all other pages.
 ```

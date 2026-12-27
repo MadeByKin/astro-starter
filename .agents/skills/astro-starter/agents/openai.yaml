@@ -1,0 +1,4 @@
+interface:
+  display_name: "Astro Starter"
+  short_description: "Create an Astro site with local content or Sanity"
+  default_prompt: "Use $astro-starter to create a new project."
