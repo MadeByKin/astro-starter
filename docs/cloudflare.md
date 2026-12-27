@@ -4,6 +4,8 @@ For automated Sanity publishing, use Workers Builds and leave Stacki Hosting off
 
 ## Set up Cloudflare once
 
+See [Build failure emails](build-alerts/README.md) for the optional Cloudflare Queue, notifier Worker and delivery test.
+
 1. [Create a Cloudflare login](https://dash.cloudflare.com/sign-up), verify your email, enable two-factor authentication and store the recovery codes.
 2. Use your own account for personal projects and hosting you manage. For client-owned hosting, have the client create an account with their billing details and invite your login with the permissions needed for deployment and DNS. One login can belong to several accounts; see [accounts and profiles](https://developers.cloudflare.com/fundamentals/concepts/accounts-and-zones/).
 3. Start with the free options. Domain plans, domain registration and Workers billing are separate. Check [current Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/) before enabling paid products.

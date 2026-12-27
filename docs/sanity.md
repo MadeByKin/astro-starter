@@ -72,6 +72,8 @@ Use Editor for a client responsible for publishing. Use Contributor when someone
 
 ## Operations
 
+See [Build failure emails](build-alerts/README.md) for the optional Cloudflare Queue, notifier Worker and delivery test.
+
 - To rotate a deploy hook, pause the Sanity webhook during a quiet window. Revoke the old Cloudflare deploy hook, create its replacement on the production branch, update the existing Sanity URL and re-enable delivery. Keep the URL out of logs. Publish a test change, verify a successful build and check the live result. Reconcile any edits made during the pause.
 - For [Workers Builds alerts](https://developers.cloudflare.com/changelog/post/2025-12-11-builds-event-subscriptions/), provision a per-site Queue and a queue-only consumer. Subscribe to `build.failed` for the named Worker. Restrict senders and recipients, verify the destination on plans that require it, and test with a labelled sample event. Check delivery and monitor retries. Keep email credentials, recipient addresses and DNS settings out of the starter.
 - Build alerts cover failures after Cloudflare starts a build. Check Sanity webhook attempts separately when a publish starts no build. Watch for expired credentials and plan changes.
